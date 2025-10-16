@@ -24,6 +24,7 @@ bin/
 
 ### VS Code ###
 .vscode/
+web-version/
 
 ### Mac OS ###
 .DS_Store
