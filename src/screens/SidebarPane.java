@@ -108,32 +108,23 @@ public class SidebarPane extends JPanel {
     return this.user;
   }
 
-  public void selectProject(Project project) {
-    this.projectsList.setSelectedValue(project, true);
-  }
-
-  public void addProject(Project project) {
-    System.out.println("Adding project to sidebar: " + project.getName() + " (ID: " + project.getId() + ")");
-    
-    DefaultListModel<Project> listModel;
-    
-    // Check if the current model is a DefaultListModel, if not create one
-    if (this.projectsList.getModel() instanceof DefaultListModel) {
-      listModel = (DefaultListModel<Project>) this.projectsList.getModel();
-      System.out.println("Using existing DefaultListModel with " + listModel.getSize() + " elements");
-    } else {
-      System.out.println("Creating new DefaultListModel");
-      listModel = new DefaultListModel<>();
-      this.projectsList.setModel(listModel);
+  public void selectProject(Project project) {    
+    // Find project in list with same id and select it
+    ListModel<Project> model = this.projectsList.getModel();
+    for (int i = 0; i < model.getSize(); i++) {
+        Project p = model.getElementAt(i);
+        if (p.getId() == project.getId()) {
+            this.projectsList.setSelectedIndex(i);
+            this.projectsList.ensureIndexIsVisible(i);
+            break;
+        }
     }
-    
-    listModel.addElement(project);
-    System.out.println("Project added to model. New size: " + listModel.getSize());
   }
   
   private void showNewProjectDialog() {
     NewProjectDialog dialog = new NewProjectDialog(
       (Frame) SwingUtilities.getWindowAncestor(this), 
+      this.dashboardPage,
       this
     );
     dialog.setVisible(true);

@@ -15,6 +15,7 @@ public class DashboardPage extends JPanel {
   SidebarPane sidebar;
   MainWindow mainWindow;
 
+  User user;
   List<Project> projects;
 
   public DashboardPage(MainWindow mainWindow) {
@@ -32,7 +33,7 @@ public class DashboardPage extends JPanel {
     this.add(this.mainPane, BorderLayout.CENTER);
   }
 
-  public void setUser(User user) {
+  public void refreshProjects() {
     ProjectDAOImpl projectDAO = new ProjectDAOImpl();
     if (user != null) {
       try {
@@ -43,8 +44,15 @@ public class DashboardPage extends JPanel {
     } else {
       this.projects = null;
     }
-    this.sidebar.setUser(user);
     this.sidebar.setProjects(this.projects);
+  }
+
+  public void setUser(User user) {
+    this.user = user;
+  
+    this.refreshProjects();
+
+    this.sidebar.setUser(user);
     this.mainPane.showNoProject();
   }
 

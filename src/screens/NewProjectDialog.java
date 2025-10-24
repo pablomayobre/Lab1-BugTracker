@@ -16,11 +16,13 @@ public class NewProjectDialog extends JDialog {
     private JButton createButton;
     private JButton cancelButton;
     private SidebarPane sidebarPane;
+    private DashboardPage dashboardPage;
     private ProjectDAOImpl projectDAO;
 
-    public NewProjectDialog(Frame parent, SidebarPane sidebarPane) {
+    public NewProjectDialog(Frame parent, DashboardPage dashboardPage, SidebarPane sidebarPane) {
         super(parent, "Create New Project", true);
         this.sidebarPane = sidebarPane;
+        this.dashboardPage = dashboardPage;
         this.projectDAO = new ProjectDAOImpl();
         
         initializeComponents();
@@ -127,18 +129,13 @@ public class NewProjectDialog extends JDialog {
         }
         
         try {
-            System.out.println("Creating project with name: " + name + ", description: " + description);
             
             // Create new project
             Project newProject = projectDAO.add(new Project(name, description));
-            System.out.println("Project created successfully with ID: " + newProject.getId());
             
-            // Refresh the projects list in sidebar
-            sidebarPane.addProject(newProject);
-            System.out.println("Project added to sidebar");
-            
+            // Refresh the projects list in sidebar and select the new project
+            dashboardPage.refreshProjects();
             sidebarPane.selectProject(newProject);
-            System.out.println("Project selected in sidebar");
             
             // Close dialog
             dispose();
