@@ -1,10 +1,10 @@
--- Trigger to set issue number before inserting bugs
+-- Trigger to set issue number before inserting issues
 CREATE OR REPLACE FUNCTION assign_issue_number () RETURNS TRIGGER AS $$
 DECLARE next_number int;
 
 BEGIN IF new.issue_number IS NULL THEN
 SELECT coalesce(max(issue_number), 0) + 1 INTO next_number
-FROM bugs
+FROM issues
 WHERE project_id = new.project_id;
 
 new.issue_number := next_number;
@@ -18,14 +18,14 @@ END;
 $$ language plpgsql;
 
 CREATE TRIGGER set_issue_number before
-INSERT ON bugs FOR each ROW EXECUTE FUNCTION assign_issue_number ();
+INSERT ON issues FOR each ROW EXECUTE FUNCTION assign_issue_number ();
 
--- Triggers for bug_activities
+-- Triggers for issue_activities
 CREATE OR REPLACE FUNCTION add_comment_activity() RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO bug_activities (bug_id, author_id, activity_type, activity_id)
+  INSERT INTO issue_activities (issue_id, author_id, activity_type, activity_id)
   VALUES (
-    new.bug_id,
+    new.issue_id,
     new.author_id,
     'comment',
     new.id
@@ -37,9 +37,9 @@ $$ language plpgsql;
 
 CREATE OR REPLACE FUNCTION add_status_change_activity() RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO bug_activities (bug_id, author_id, activity_type, activity_id)
+  INSERT INTO issue_activities (issue_id, author_id, activity_type, activity_id)
   VALUES (
-    new.bug_id,
+    new.issue_id,
     new.author_id,
     'status_change',
     new.id
@@ -51,9 +51,9 @@ $$ language plpgsql;
 
 CREATE OR REPLACE FUNCTION add_assignment_change_activity() RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO bug_activities (bug_id, author_id, activity_type, activity_id)
+  INSERT INTO issue_activities (issue_id, author_id, activity_type, activity_id)
   VALUES (
-    new.bug_id,
+    new.issue_id,
     new.author_id,
     'assignment_change',
     new.id
@@ -65,9 +65,9 @@ $$ language plpgsql;
 
 CREATE OR REPLACE FUNCTION add_priority_change_activity() RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO bug_activities (bug_id, author_id, activity_type, activity_id)
+  INSERT INTO issue_activities (issue_id, author_id, activity_type, activity_id)
   VALUES (
-    new.bug_id,
+    new.issue_id,
     new.author_id,
     'priority_change',
     new.id
@@ -79,9 +79,9 @@ $$ language plpgsql;
 
 CREATE OR REPLACE FUNCTION add_severity_change_activity() RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO bug_activities (bug_id, author_id, activity_type, activity_id)
+  INSERT INTO issue_activities (issue_id, author_id, activity_type, activity_id)
   VALUES (
-    new.bug_id,
+    new.issue_id,
     new.author_id,
     'severity_change',
     new.id

@@ -25,7 +25,7 @@ bin/
 ### VS Code ###
 .vscode/
 .idea/
-web-version/
+plan/
 
 ### Mac OS ###
 .DS_Store

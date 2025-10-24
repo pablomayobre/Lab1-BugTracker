@@ -104,3 +104,10 @@ VALUES (
     TRUE,
     TRUE
   );
+
+
+-- Create projects
+INSERT INTO projects (name, description)
+VALUES ('Project 1', 'Description 1'),
+       ('Project 2', 'Description 2'),
+       ('Project 3', 'Description 3');

@@ -42,7 +42,7 @@ CREATE TABLE project_members (
   joined_at timestamp WITH time zone DEFAULT NOW ()
 );
 
-CREATE TABLE bugs (
+CREATE TABLE issues (
   id bigint PRIMARY KEY generated always AS identity,
   title text NOT NULL,
   description text,
@@ -64,14 +64,14 @@ CREATE TABLE comments (
   id bigint PRIMARY KEY generated always AS identity,
   content text NOT NULL,
   author_id bigint REFERENCES project_members (id),
-  bug_id bigint REFERENCES bugs (id),
+  issue_id bigint REFERENCES issues (id),
   created_at timestamp WITH time zone DEFAULT NOW (),
   updated_at timestamp WITH time zone DEFAULT NOW ()
 );
 
 CREATE TABLE status_changes (
   id bigint PRIMARY KEY generated always AS identity,
-  bug_id bigint REFERENCES bugs (id),
+  issue_id bigint REFERENCES issues (id),
   author_id bigint REFERENCES project_members (id),
   old_status text,
   new_status text,
@@ -81,7 +81,7 @@ CREATE TABLE status_changes (
 
 CREATE TABLE assignment_changes (
   id bigint PRIMARY KEY generated always AS identity,
-  bug_id bigint REFERENCES bugs (id),
+  issue_id bigint REFERENCES issues (id),
   author_id bigint REFERENCES project_members (id),
   old_assignee_id bigint REFERENCES project_members (id),
   new_assignee_id bigint REFERENCES project_members (id),
@@ -91,7 +91,7 @@ CREATE TABLE assignment_changes (
 
 CREATE TABLE priority_changes (
   id bigint PRIMARY KEY generated always AS identity,
-  bug_id bigint REFERENCES bugs (id),
+  issue_id bigint REFERENCES issues (id),
   author_id bigint REFERENCES project_members (id),
   old_priority text,
   new_priority text,
@@ -101,7 +101,7 @@ CREATE TABLE priority_changes (
 
 CREATE TABLE severity_changes (
   id bigint PRIMARY KEY generated always AS identity,
-  bug_id bigint REFERENCES bugs (id),
+  issue_id bigint REFERENCES issues (id),
   author_id bigint REFERENCES project_members (id),
   old_severity text,
   new_severity text,
@@ -109,21 +109,21 @@ CREATE TABLE severity_changes (
   updated_at timestamp WITH time zone DEFAULT NOW ()
 );
 
-CREATE TABLE bug_activities (
+CREATE TABLE issue_activities (
   id bigint PRIMARY KEY generated always AS identity,
-  bug_id bigint REFERENCES bugs (id),
+  issue_id bigint REFERENCES issues (id),
   author_id bigint REFERENCES project_members (id),
   activity_type text NOT NULL,
   activity_id bigint NOT NULL,
   created_at timestamp WITH time zone DEFAULT NOW ()
 );
 
-CREATE INDEX idx_bug_activities_bug_id ON bug_activities (bug_id, created_at DESC);
+CREATE INDEX idx_issue_activities_issue_id ON issue_activities (issue_id, created_at DESC);
 
 -- Unified activity feed view
-CREATE VIEW bug_activity_feed AS
+CREATE VIEW issue_activity_feed AS
 SELECT ba.id,
-  ba.bug_id,
+  ba.issue_id,
   ba.activity_type,
   ba.created_at,
   ba.author_id,
@@ -144,7 +144,7 @@ SELECT ba.id,
   svc.new_severity,
   -- Comments
   c.content AS comment_content
-FROM bug_activities ba
+FROM issue_activities ba
   JOIN project_members pm ON ba.author_id = pm.id
   JOIN users u ON pm.user_id = u.id
   LEFT JOIN status_changes sc ON ba.activity_type = 'status_change'
