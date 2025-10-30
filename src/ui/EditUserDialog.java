@@ -13,11 +13,14 @@ public class EditUserDialog extends BaseUserDialog {
 
     public EditUserDialog(java.awt.Frame parent, UsersPage parentUsersPage, User userToEdit) {
         super(parent, "Edit User", parentUsersPage);
+        System.out.println("EditUserDialog constructor called with userToEdit: " + userToEdit);
         this.userToEdit = userToEdit;
+        this.initializeComponents();
     }
 
     @Override
     protected UserForm createUserForm() {
+        System.out.println("createUserForm called with userToEdit: " + userToEdit);
         return new UserForm(this, userToEdit);
     }
 

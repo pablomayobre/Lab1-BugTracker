@@ -6,6 +6,8 @@ import store.AuthenticationStore;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 
 public class SidebarPane extends JPanel {
@@ -42,12 +44,17 @@ public class SidebarPane extends JPanel {
         projectsList = new JList<>();
         projectsList.setCellRenderer(new ProjectCellRenderer());
 
-        // Add selection listener to handle project clicks
-        this.projectsList.addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                Project selectedProject = projectsList.getSelectedValue();
-                if (selectedProject != null) {
-                    dashboardPage.selectProject(selectedProject);
+        // Handle mouse clicks so clicking an already selected item still triggers selection
+        this.projectsList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int index = projectsList.locationToIndex(e.getPoint());
+                if (index >= 0) {
+                    projectsList.setSelectedIndex(index);
+                    Project clickedProject = projectsList.getModel().getElementAt(index);
+                    if (clickedProject != null) {
+                        dashboardPage.selectProject(clickedProject);
+                    }
                 }
             }
         });
@@ -67,7 +74,10 @@ public class SidebarPane extends JPanel {
 
         manageUsersButton = new JButton("Manage Users");
         manageUsersButton.setVisible(false);
-        manageUsersButton.addActionListener(e -> dashboardPage.showManageUsers());
+        manageUsersButton.addActionListener(e -> {
+            unselectProject();
+            dashboardPage.showManageUsers();
+        });
         bottomSection.add(manageUsersButton, BorderLayout.NORTH);
         bottomSection.add(userInfoPanel, BorderLayout.SOUTH);
 
@@ -112,6 +122,10 @@ public class SidebarPane extends JPanel {
                 break;
             }
         }
+    }
+
+    public void unselectProject() {
+        this.projectsList.clearSelection();
     }
 
     private void showNewProjectDialog() {

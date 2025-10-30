@@ -94,6 +94,7 @@ public class UserForm extends Box {
 
         // Populate fields if in edit mode
         if (userToEdit != null) {
+            System.out.println("User to edit: " + userToEdit.getUsername());
             usernameField.setText(userToEdit.getUsername());
             emailField.setText(userToEdit.getEmail());
             firstNameField.setText(userToEdit.getFirstName());

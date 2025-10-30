@@ -9,7 +9,6 @@ public abstract class BaseUserDialog extends JDialog {
     public BaseUserDialog(Frame parent, String title, UsersPage parentUsersPage) {
         super(parent, title, true);
         this.parentUsersPage = parentUsersPage;
-        initializeComponents();
     }
 
     protected void initializeComponents() {

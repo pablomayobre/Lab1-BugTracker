@@ -12,6 +12,7 @@ public class AddUserDialog extends BaseUserDialog {
 
     public AddUserDialog(java.awt.Frame parent, UsersPage parentUsersPage) {
         super(parent, "Add New User", parentUsersPage);
+        this.initializeComponents();
     }
 
     @Override

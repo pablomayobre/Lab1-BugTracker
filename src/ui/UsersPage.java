@@ -222,6 +222,7 @@ public class UsersPage extends JPanel {
         JPopupMenu popupMenu = new JPopupMenu();
 
         JMenuItem editItem = new JMenuItem("Edit User");
+        System.out.println(user);
         editItem.addActionListener(e -> editUser(user));
         popupMenu.add(editItem);
 
@@ -245,6 +246,7 @@ public class UsersPage extends JPanel {
     }
 
     private void editUser(User user) {
+        System.out.println(user);
         EditUserDialog dialog = new EditUserDialog((Frame) SwingUtilities.getWindowAncestor(this), this, user);
         dialog.setVisible(true);
     }

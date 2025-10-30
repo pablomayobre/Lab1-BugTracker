@@ -91,19 +91,27 @@ public class UserDAOImpl extends UserDAO {
 
     @Override
     public User update(User user) throws DAOException {
-        String sql = "UPDATE users SET username = ?, email = ?, password_hash = ?, first_name = ?, last_name = ?, is_admin = ?, is_active = ? WHERE id = ?";
+        boolean shouldUpdatePassword = user.getPasswordHash() != null;
+        String sql = shouldUpdatePassword
+                ? "UPDATE users SET username = ?, email = ?, first_name = ?, last_name = ?, is_admin = ?, is_active = ?, password_hash = ? WHERE id = ?"
+                : "UPDATE users SET username = ?, email = ?, first_name = ?, last_name = ?, is_admin = ?, is_active = ? WHERE id = ?";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
+
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getEmail());
-            stmt.setString(3, user.getPasswordHash());
-            stmt.setString(4, user.getFirstName());
-            stmt.setString(5, user.getLastName());
-            stmt.setBoolean(6, user.getIsAdmin());
-            stmt.setBoolean(7, user.getIsActive());
-            stmt.setLong(8, user.getId());
+            stmt.setString(3, user.getFirstName());
+            stmt.setString(4, user.getLastName());
+            stmt.setBoolean(5, user.getIsAdmin());
+            stmt.setBoolean(6, user.getIsActive());
+            if (shouldUpdatePassword) {
+                stmt.setString(7, user.getPasswordHash());
+                stmt.setLong(8, user.getId());
+            } else {
+                stmt.setLong(7, user.getId());
+            }
 
             int affectedRows = stmt.executeUpdate();
             if (affectedRows == 0) {
