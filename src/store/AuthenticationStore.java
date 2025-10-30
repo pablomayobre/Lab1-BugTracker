@@ -47,24 +47,6 @@ public class AuthenticationStore {
     }
 
     /**
-     * Checks if a user is currently logged in
-     *
-     * @return true if a user is logged in, false otherwise
-     */
-    public boolean isUserLoggedIn() {
-        return this.currentUser != null;
-    }
-
-    /**
-     * Checks if the current user is an admin
-     *
-     * @return true if current user is admin, false otherwise
-     */
-    public boolean isCurrentUserAdmin() {
-        return this.currentUser != null && this.currentUser.getIsAdmin();
-    }
-
-    /**
      * Clears the current user (used for logout)
      */
     public void clearCurrentUser() {
@@ -78,14 +60,5 @@ public class AuthenticationStore {
      */
     public long getCurrentUserId() {
         return this.currentUser != null ? this.currentUser.getId() : -1;
-    }
-
-    /**
-     * Gets the current user's username
-     *
-     * @return The current user's username, or null if no user is logged in
-     */
-    public String getCurrentUsername() {
-        return this.currentUser != null ? this.currentUser.getUsername() : null;
     }
 }

@@ -30,12 +30,17 @@ public class ProjectPage extends JPanel {
         // Create project info section
         JPanel projectInfoSection = new JPanel(new BorderLayout(0, 2));
         projectNameLabel = new JLabel("Project Name");
+        projectNameLabel.setFont(projectNameLabel.getFont().deriveFont(Font.BOLD, 16f));
         projectDescriptionLabel = new JLabel("Project Description");
+        projectDescriptionLabel.setFont(projectDescriptionLabel.getFont().deriveFont(Font.ITALIC));
+
         projectInfoSection.add(projectNameLabel, BorderLayout.NORTH);
         projectInfoSection.add(projectDescriptionLabel, BorderLayout.SOUTH);
 
         // Create buttons panel for EAST side
         JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 0));
+
         JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 5));
         JButton editButton = new JButton("Edit");
         JButton deleteButton = new JButton("Delete");

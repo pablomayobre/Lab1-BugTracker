@@ -36,6 +36,7 @@ public class UsersPage extends JPanel {
 
         // Create header section
         JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 0));
 
         // Create title and description section
         JPanel titleSection = new JPanel(new BorderLayout(0, 2));
