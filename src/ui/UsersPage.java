@@ -226,7 +226,7 @@ public class UsersPage extends JPanel {
         editItem.addActionListener(e -> editUser(user));
         popupMenu.add(editItem);
 
-        boolean isCurrentUser = AuthenticationStore.getInstance().getCurrentUserId() == user.getId();
+        boolean isCurrentUser = AuthenticationStore.getUser() != null && AuthenticationStore.getUser().getId() == user.getId();
 
         JMenuItem toggleActiveItem = new JMenuItem(user.getIsActive() ? "Deactivate User" : "Activate User");
         if (isCurrentUser) {

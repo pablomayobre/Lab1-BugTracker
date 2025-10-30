@@ -34,13 +34,12 @@ public class MainWindow extends JFrame {
     }
 
     public void loginUser(User user) {
-        AuthenticationStore.getInstance().setCurrentUser(user);
         this.dashboardPage.initializeUser();
         this.cards.show(this.contentPane, "dashboard");
     }
 
     public void logoutUser() {
-        AuthenticationStore.getInstance().clearCurrentUser();
+        AuthenticationStore.logout();
         this.cards.show(this.contentPane, "login");
     }
 }

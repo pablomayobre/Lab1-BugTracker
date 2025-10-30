@@ -40,7 +40,7 @@ public class DashboardPage extends JPanel {
 
     public void refreshProjects() {
         ProjectDAOImpl projectDAO = new ProjectDAOImpl();
-        User currentUser = AuthenticationStore.getInstance().getCurrentUser();
+        User currentUser = AuthenticationStore.getUser();
         if (currentUser != null) {
             try {
                 this.projects = projectDAO.getUserProjects(currentUser);

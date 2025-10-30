@@ -1,7 +1,7 @@
 package ui;
 
 import model.User;
-import sql.UserDAOImpl;
+import store.AuthenticationStore;
 
 import javax.swing.*;
 
@@ -119,9 +119,8 @@ public class LoginForm extends Box {
         }
 
         try {
-            // Attempt login using UserDAOImpl
-            UserDAOImpl userDAO = new UserDAOImpl();
-            User authenticatedUser = userDAO.login(username, password);
+            // Attempt login via AuthenticationStore
+            User authenticatedUser = AuthenticationStore.login(username, password);
 
             usernameField.setText("");
             passwordField.setText("");

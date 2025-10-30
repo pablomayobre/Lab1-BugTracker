@@ -100,7 +100,7 @@ public class SidebarPane extends JPanel {
     }
 
     public void refreshUser() {
-        User user = AuthenticationStore.getInstance().getCurrentUser();
+        User user = AuthenticationStore.getUser();
         if (user != null && user.getIsAdmin()) {
             this.newProjectButton.setVisible(true);
             this.manageUsersButton.setVisible(true);
