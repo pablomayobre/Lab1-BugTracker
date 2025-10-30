@@ -1,0 +1,71 @@
+classDiagram
+    class User {
+        +long id
+        +String username
+        +String email
+        +String passwordHash
+        +String firstName
+        +String lastName
+        +boolean isAdmin
+        +boolean isActive
+        +LocalDateTime createdAt
+    }
+
+    class Role {
+        +long id
+        +String name
+        +boolean canCreateIssue
+        +boolean canEditIssue
+        +boolean canChangeStatus
+        +boolean canChangeAssignee
+        +boolean canChangeEstimate
+        +boolean canChangeFinalTime
+        +boolean canChangePriority
+        +boolean canWriteComment
+        +boolean canEditComment
+        +boolean canBeAssigned
+    }
+
+    class Project {
+        +long id
+        +String name
+        +String description
+        +LocalDateTime createdAt
+        +LocalDateTime updatedAt
+    }
+
+    class ProjectMember {
+        +long id
+        +long userId
+        +long projectId
+        +long roleId
+        +boolean isActive
+        +LocalDateTime joinedAt
+    }
+
+    class Issue {
+        +long id
+        +String title
+        +String description
+        +String status
+        +String priority
+        +String severity
+        +long reporterId
+        +long assigneeId
+        +long projectId
+        +int issueNumber
+        +int estimatedTime
+        +int executionTime
+        +LocalDateTime createdAt
+        +LocalDateTime updatedAt
+    }
+
+    %% Associations (via foreign keys)
+    Project "1" -- "0..*" ProjectMember : has
+    ProjectMember "1" -- "1" Project : belongs to
+    User "1" -- "0..*" ProjectMember : is
+    Role "1" -- "0..*" ProjectMember : has role
+    Issue "1" -- "1" Project : belongs to
+    ProjectMember "1" -- "0..*" Issue : reports
+    ProjectMember "0..1" -- "0..*" Issue : assignedTo
+    Project "1" -- "0..*" Issue : contains

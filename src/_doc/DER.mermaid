@@ -1,8 +1,15 @@
 erDiagram
-    users ||--o{ project_members: "has"
     projects ||--o{ project_members: "has"
-    roles ||--o{ project_members: "assigned"
     projects ||--o{ issues: "contains"
+    users ||--o{ project_members: "is"
+    roles ||--o{ project_members: "assigned"
+    issues ||--o{ issue_activities: "logs"
+    issues ||--o{ comments: "has"
+    issues ||--o{ status_changes: "tracks"
+    issues ||--o{ priority_changes: "tracks"
+    issues ||--o{ assignment_changes: "tracks"
+    issues ||--o{ severity_changes: "tracks"
+    project_members ||--o{ issue_activities: "logs"
     project_members ||--o{ issues: "reports"
     project_members ||--o{ issues: "assigned_to"
     project_members ||--o{ comments: "creates"
@@ -10,13 +17,6 @@ erDiagram
     project_members ||--o{ assignment_changes: "creates"
     project_members ||--o{ priority_changes: "creates"
     project_members ||--o{ severity_changes: "creates"
-    issues ||--o{ comments: "has"
-    issues ||--o{ status_changes: "tracks"
-    issues ||--o{ assignment_changes: "tracks"
-    issues ||--o{ priority_changes: "tracks"
-    issues ||--o{ severity_changes: "tracks"
-    issues ||--o{ issue_activities: "logs"
-    project_members ||--o{ issue_activities: "logs"
 
     users {
         bigint id PK

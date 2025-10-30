@@ -120,7 +120,8 @@ public class UserDAOImpl extends UserDAO {
 
     @Override
     public void delete(int id) throws DAOException {
-        String sql = "DELETE FROM users WHERE id = ?";
+        // Soft delete: deactivate the user instead of removing the row
+        String sql = "UPDATE users SET is_active = FALSE WHERE id = ?";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -129,11 +130,30 @@ public class UserDAOImpl extends UserDAO {
 
             int affectedRows = stmt.executeUpdate();
             if (affectedRows == 0) {
-                throw new DAOException("User with id " + id + " not found for deletion");
+                throw new DAOException("User with id " + id + " not found or already inactive");
             }
 
         } catch (SQLException | ConnectionException e) {
-            throw new DAOException("Error deleting user: " + e.getMessage());
+            throw new DAOException("Error deactivating user: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void activate(int id) throws DAOException {
+        String sql = "UPDATE users SET is_active = TRUE WHERE id = ?";
+
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, id);
+
+            int affectedRows = stmt.executeUpdate();
+            if (affectedRows == 0) {
+                throw new DAOException("User with id " + id + " not found");
+            }
+
+        } catch (SQLException | ConnectionException e) {
+            throw new DAOException("Error activating user: " + e.getMessage());
         }
     }
 

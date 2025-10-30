@@ -236,16 +236,6 @@ public class UsersPage extends JPanel {
         }
         popupMenu.add(toggleActiveItem);
 
-        popupMenu.addSeparator();
-
-        JMenuItem deleteItem = new JMenuItem("Delete User");
-        if (isCurrentUser) {
-            deleteItem.setEnabled(false);
-            deleteItem.setToolTipText("Cannot delete your own account");
-        } else {
-            deleteItem.addActionListener(e -> deleteUser(user));
-        }
-        popupMenu.add(deleteItem);
 
         // Show popup menu at the button location
         Rectangle cellRect = usersTable.getCellRect(row, 6, true);
@@ -262,33 +252,16 @@ public class UsersPage extends JPanel {
     private void toggleUserActive(User user) {
         try {
             UserDAO userDAO = new UserDAOImpl();
-            user.setIsActive(!user.getIsActive());
-            userDAO.update(user);
+            // Delete is a soft delete, it changes the is_active column to false
+            if (user.getIsActive()) {
+                userDAO.delete((int) user.getId());
+            } else {
+                userDAO.activate((int) user.getId());
+            }
             refreshUsersTable();
 
         } catch (DAOException ex) {
-            JOptionPane.showMessageDialog(this, "Error updating user: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void deleteUser(User user) {
-        int result = JOptionPane.showConfirmDialog(
-                this,
-                "This action will permanently delete user '" + user.getUsername() + "' and all associated data.\n" +
-                        "This action cannot be undone.",
-                "Delete User '" + user.getUsername() + "'?",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE
-        );
-
-        if (result == JOptionPane.YES_OPTION) {
-            try {
-                UserDAO userDAO = new UserDAOImpl();
-                userDAO.delete((int) user.getId());
-                refreshUsersTable();
-            } catch (DAOException ex) {
-                JOptionPane.showMessageDialog(this, "Error deleting user: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
+            JOptionPane.showMessageDialog(this, "Error changing user activation: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 

@@ -15,5 +15,7 @@ public abstract class UserDAO implements DAO<User> {
 
     public abstract void delete(int id) throws DAOException;
 
+    public abstract void activate(int id) throws DAOException;
+
     public abstract User login(String email, String password) throws DAOException;
 }

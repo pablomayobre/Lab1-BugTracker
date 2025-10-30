@@ -11,7 +11,7 @@ public class Main {
 
             MainWindow ventana = new MainWindow();
             ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            ventana.setSize(800, 600);
+            ventana.setSize(1000, 800);
             ventana.setLocationRelativeTo(null);
             ventana.setTitle("Bug Tracker - Pablo Mayobre");
             ventana.setVisible(true);
