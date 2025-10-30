@@ -1,45 +1,46 @@
 package sql;
 
+import model.User;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import DAO.DAOException;
-import DAO.UserDAO;
-import model.User;
+import dao.DAOException;
+import dao.UserDAO;
 
 public class UserDAOImpl extends UserDAO {
-    
+
     @Override
     public List<User> getAll() throws DAOException {
         List<User> users = new ArrayList<>();
-        String sql = "SELECT * FROM users ORDER BY created_at DESC";
-        
+        String sql = "SELECT id, username, email, first_name, last_name, is_admin, is_active, created_at FROM users ORDER BY created_at DESC";
+
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-            
+
             while (rs.next()) {
                 User user = mapResultSetToUser(rs);
                 users.add(user);
             }
-            
+
         } catch (SQLException | ConnectionException e) {
             throw new DAOException("Error retrieving all users: " + e.getMessage());
         }
-        
+
         return users;
     }
-    
+
     @Override
     public User get(int id) throws DAOException {
-        String sql = "SELECT * FROM users WHERE id = ?";
-        
+        String sql = "SELECT id, username, email, first_name, last_name, is_admin, is_active, created_at FROM users WHERE id = ?";
+
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
-            
+
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return mapResultSetToUser(rs);
@@ -47,19 +48,19 @@ public class UserDAOImpl extends UserDAO {
                     throw new DAOException("User with id " + id + " not found");
                 }
             }
-            
+
         } catch (SQLException | ConnectionException e) {
             throw new DAOException("Error retrieving user with id " + id + ": " + e.getMessage());
         }
     }
-    
+
     @Override
     public User add(User user) throws DAOException {
         String sql = "INSERT INTO users (username, email, password_hash, first_name, last_name, is_admin, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        
+
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            
+
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getPasswordHash());
@@ -67,12 +68,12 @@ public class UserDAOImpl extends UserDAO {
             stmt.setString(5, user.getLastName());
             stmt.setBoolean(6, user.getIsAdmin());
             stmt.setBoolean(7, user.getIsActive());
-            
+
             int affectedRows = stmt.executeUpdate();
             if (affectedRows == 0) {
                 throw new DAOException("Creating user failed, no rows affected");
             }
-        
+
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
                 if (generatedKeys.next()) {
                     long generatedId = generatedKeys.getLong(1);
@@ -82,19 +83,19 @@ public class UserDAOImpl extends UserDAO {
                     throw new DAOException("Creating user failed, no ID obtained");
                 }
             }
-            
+
         } catch (SQLException | ConnectionException e) {
             throw new DAOException("Error creating user: " + e.getMessage());
         }
     }
-    
+
     @Override
     public User update(User user) throws DAOException {
         String sql = "UPDATE users SET username = ?, email = ?, password_hash = ?, first_name = ?, last_name = ?, is_admin = ?, is_active = ? WHERE id = ?";
-        
+
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
+
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getPasswordHash());
@@ -103,50 +104,50 @@ public class UserDAOImpl extends UserDAO {
             stmt.setBoolean(6, user.getIsAdmin());
             stmt.setBoolean(7, user.getIsActive());
             stmt.setLong(8, user.getId());
-            
+
             int affectedRows = stmt.executeUpdate();
             if (affectedRows == 0) {
                 throw new DAOException("User with id " + user.getId() + " not found for update");
             }
-            
+
             // Fetch the complete user data from database to get all fields including timestamps
             return get((int) user.getId());
-            
+
         } catch (SQLException | ConnectionException e) {
             throw new DAOException("Error updating user: " + e.getMessage());
         }
     }
-    
+
     @Override
     public void delete(int id) throws DAOException {
         String sql = "DELETE FROM users WHERE id = ?";
-        
+
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
+
             stmt.setLong(1, id);
-            
+
             int affectedRows = stmt.executeUpdate();
             if (affectedRows == 0) {
                 throw new DAOException("User with id " + id + " not found for deletion");
             }
-            
+
         } catch (SQLException | ConnectionException e) {
             throw new DAOException("Error deleting user: " + e.getMessage());
         }
     }
-    
+
     @Override
     public User login(String email, String password) throws DAOException {
-        String sql = "SELECT * FROM users WHERE (username = ? OR email = ?) AND password_hash = ? AND is_active = TRUE";
-        
+        String sql = "SELECT id, username, email, first_name, last_name, is_admin, is_active, created_at FROM users WHERE (username = ? OR email = ?) AND password_hash = ? AND is_active = TRUE";
+
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
+
             stmt.setString(1, email);
             stmt.setString(2, email);
             stmt.setString(3, password);
-            
+
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return mapResultSetToUser(rs);
@@ -154,30 +155,29 @@ public class UserDAOImpl extends UserDAO {
                     throw new DAOException("Invalid credentials or user not active");
                 }
             }
-            
+
         } catch (SQLException | ConnectionException e) {
             throw new DAOException("Error during login: " + e.getMessage());
         }
     }
-    
+
     private User mapResultSetToUser(ResultSet rs) throws SQLException {
         User user = new User(
-            rs.getString("username"),
-            rs.getString("email"),
-            rs.getString("password_hash"),
-            rs.getString("first_name"),
-            rs.getString("last_name"),
-            rs.getBoolean("is_admin"),
-            rs.getBoolean("is_active")
+                rs.getString("username"),
+                rs.getString("email"),
+                rs.getString("first_name"),
+                rs.getString("last_name"),
+                rs.getBoolean("is_admin"),
+                rs.getBoolean("is_active")
         );
-        
+
         user.setId(rs.getLong("id"));
-        
+
         Timestamp createdAt = rs.getTimestamp("created_at");
         if (createdAt != null) {
             user.setCreatedAt(createdAt.toLocalDateTime());
         }
-        
+
         return user;
     }
 }

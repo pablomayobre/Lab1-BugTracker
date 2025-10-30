@@ -25,6 +25,17 @@ public class User {
         this.isActive = isActive;
     }
 
+    // Constructor for reads that must not include passwordHash
+    public User(String username, String email, String firstName, String lastName, boolean isAdmin, boolean isActive) {
+        this.username = username;
+        this.email = email;
+        this.passwordHash = null;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.isAdmin = isAdmin;
+        this.isActive = isActive;
+    }
+
     // Getter and Setter for id
     public long getId() {
         return id;

@@ -16,8 +16,8 @@ public class Role {
     private boolean canBeAssigned;
 
     // Constructor for database insertion (excludes id which is auto-generated)
-    public Role(String name, boolean canCreateIssue, boolean canEditIssue, boolean canChangeStatus, 
-                boolean canChangeAssignee, boolean canChangeEstimate, boolean canChangeFinalTime, 
+    public Role(String name, boolean canCreateIssue, boolean canEditIssue, boolean canChangeStatus,
+                boolean canChangeAssignee, boolean canChangeEstimate, boolean canChangeFinalTime,
                 boolean canChangePriority, boolean canWriteComment, boolean canEditComment, boolean canBeAssigned) {
         this.name = name;
         this.canCreateIssue = canCreateIssue;

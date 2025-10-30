@@ -19,7 +19,7 @@ public class Issue {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public Issue(String title, String description, String status, String priority, String severity, 
+    public Issue(String title, String description, String status, String priority, String severity,
                  long reporterId, long assigneeId, long projectId, int issueNumber, int estimatedTime, int executionTime) {
         this.title = title;
         this.description = description;
@@ -100,6 +100,7 @@ public class Issue {
     public long getAssigneeId() {
         return assigneeId;
     }
+
     public void setAssigneeId(long assigneeId) {
         this.assigneeId = assigneeId;
     }
@@ -107,6 +108,7 @@ public class Issue {
     public long getProjectId() {
         return projectId;
     }
+
     public void setProjectId(long projectId) {
         this.projectId = projectId;
     }
@@ -114,6 +116,7 @@ public class Issue {
     public int getIssueNumber() {
         return issueNumber;
     }
+
     public void setIssueNumber(int issueNumber) {
         this.issueNumber = issueNumber;
     }
@@ -121,6 +124,7 @@ public class Issue {
     public int getEstimatedTime() {
         return estimatedTime;
     }
+
     public void setEstimatedTime(int estimatedTime) {
         this.estimatedTime = estimatedTime;
     }
@@ -128,6 +132,7 @@ public class Issue {
     public int getExecutionTime() {
         return executionTime;
     }
+
     public void setExecutionTime(int executionTime) {
         this.executionTime = executionTime;
     }
@@ -135,6 +140,7 @@ public class Issue {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
+
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
@@ -142,6 +148,7 @@ public class Issue {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
