@@ -1,20 +1,20 @@
 package ui;
 
 import model.User;
-import sql.UserDAOImpl;
+import service.ServiceException;
+import service.UserService;
 
 import javax.swing.*;
 
-import dao.DAOException;
-import dao.UserDAO;
-
 public class EditUserDialog extends BaseUserDialog {
     private final User userToEdit;
+    private final UserService userService;
 
-    public EditUserDialog(java.awt.Frame parent, UsersPage parentUsersPage, User userToEdit) {
+    public EditUserDialog(java.awt.Frame parent, UsersPage parentUsersPage, User userToEdit, UserService userService) {
         super(parent, "Edit User", parentUsersPage);
         System.out.println("EditUserDialog constructor called with userToEdit: " + userToEdit);
         this.userToEdit = userToEdit;
+        this.userService = userService;
         this.initializeComponents();
     }
 
@@ -28,8 +28,6 @@ public class EditUserDialog extends BaseUserDialog {
     public void saveUser(String username, String email, String password, String firstName, String lastName, boolean isAdmin) {
         // Validation is already done in the form before calling this method
         try {
-            UserDAO userDAO = new UserDAOImpl();
-
             // Update existing user
             userToEdit.setUsername(username);
             userToEdit.setEmail(email);
@@ -42,7 +40,7 @@ public class EditUserDialog extends BaseUserDialog {
                 userToEdit.setPasswordHash(password);
             }
 
-            User updatedUser = userDAO.update(userToEdit);
+            User updatedUser = userService.update(userToEdit);
 
             // Refresh the users table
             if (parentUsersPage != null) {
@@ -52,7 +50,7 @@ public class EditUserDialog extends BaseUserDialog {
             JOptionPane.showMessageDialog(this, "User '" + updatedUser.getUsername() + "' has been updated successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
             this.dispose();
 
-        } catch (DAOException ex) {
+        } catch (ServiceException ex) {
             JOptionPane.showMessageDialog(this, "Error updating user: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }

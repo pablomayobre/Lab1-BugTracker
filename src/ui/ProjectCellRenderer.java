@@ -12,8 +12,7 @@ public class ProjectCellRenderer extends DefaultListCellRenderer {
                                                   boolean isSelected, boolean cellHasFocus) {
         super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
 
-        if (value instanceof Project) {
-            Project project = (Project) value;
+        if (value instanceof Project project) {
             setText(project.getName());
         }
 

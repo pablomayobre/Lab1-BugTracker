@@ -1,27 +1,32 @@
 package ui;
 
-import model.User;
 import store.AuthenticationStore;
+import service.*;
+import sql.*;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class MainWindow extends JFrame {
-    JPanel contentPane;
-    CardLayout cards;
-    LoginPage loginPage;
-    DashboardPage dashboardPage;
+    private JPanel contentPane;
+    private CardLayout cards;
+    private final LoginPage loginPage;
+    private final DashboardPage dashboardPage;
 
     public MainWindow() {
         super();
 
+        UserService userService = new UserService(new UserDAOImpl());
+        ProjectService projectService = new ProjectService(new ProjectDAOImpl());
+        AuthenticationStore.initialize(userService);
+
         this.loginPage = new LoginPage(this);
-        this.dashboardPage = new DashboardPage(this);
+        this.dashboardPage = new DashboardPage(this, userService, projectService);
 
         this.initializeComponents();
     }
 
-    public void initializeComponents() {
+    private void initializeComponents() {
         this.contentPane = new JPanel();
         this.cards = new CardLayout();
 
@@ -33,7 +38,7 @@ public class MainWindow extends JFrame {
         this.add(this.contentPane, BorderLayout.CENTER);
     }
 
-    public void loginUser(User user) {
+    public void loginUser() {
         this.dashboardPage.initializeUser();
         this.cards.show(this.contentPane, "dashboard");
     }

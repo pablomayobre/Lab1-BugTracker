@@ -6,7 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class LoginPage extends JPanel {
-    MainWindow mainWindow;
+    private final MainWindow mainWindow;
 
     public LoginPage(MainWindow mainWindow) {
         super();

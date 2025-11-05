@@ -1,26 +1,24 @@
 package ui;
 
 import model.Project;
+import service.ProjectService;
+import service.UserService;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class MainPane extends JPanel {
     private CardLayout cardLayout;
-    private NoProjectPage noProjectPage;
     private ProjectPage projectPage;
-    private UsersPage usersPage;
-    private DashboardPage parentDashboardPage;
+    private final DashboardPage parentDashboardPage;
+    private final UserService userService;
+    private final ProjectService projectService;
 
-    public MainPane() {
-        super();
-        initializeComponents();
-        this.showNoProject();
-    }
-
-    public MainPane(DashboardPage parentDashboardPage) {
+    public MainPane(DashboardPage parentDashboardPage, UserService userService, ProjectService projectService) {
         super();
         this.parentDashboardPage = parentDashboardPage;
+        this.userService = userService;
+        this.projectService = projectService;
         initializeComponents();
         this.showNoProject();
     }
@@ -31,9 +29,10 @@ public class MainPane extends JPanel {
         this.setBorder(BorderFactory.createMatteBorder(0, 2, 0, 0, Color.DARK_GRAY));
 
         // Create the two pages
-        noProjectPage = new NoProjectPage();
-        projectPage = new ProjectPage(this, parentDashboardPage);
-        usersPage = new UsersPage();
+        NoProjectPage noProjectPage = new NoProjectPage();
+        UsersPage usersPage = new UsersPage(userService);
+
+        projectPage = new ProjectPage(this, parentDashboardPage, projectService);
 
         // Add pages to card layout
         this.add(noProjectPage, "no_project");

@@ -16,8 +16,8 @@ public class UserForm extends Box {
     private JButton saveButton;
     private JButton cancelButton;
 
-    final BaseUserDialog parentDialog;
-    final User userToEdit;
+    private final BaseUserDialog parentDialog;
+    private final User userToEdit;
 
     public UserForm(BaseUserDialog parentDialog) {
         super(BoxLayout.PAGE_AXIS);

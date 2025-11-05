@@ -1,16 +1,14 @@
 package ui;
 
 import model.User;
-import sql.UserDAOImpl;
+import service.ServiceException;
+import service.UserService;
 import store.AuthenticationStore;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
-
-import dao.DAOException;
-import dao.UserDAO;
 
 import java.awt.*;
 import java.text.SimpleDateFormat;
@@ -24,9 +22,11 @@ public class UsersPage extends JPanel {
     private JTable usersTable;
     private DefaultTableModel tableModel;
     private List<User> users;
+    private final UserService userService;
 
-    public UsersPage() {
+    public UsersPage(UserService userService) {
         super();
+        this.userService = userService;
         initializeComponents();
         loadUsers();
     }
@@ -111,10 +111,9 @@ public class UsersPage extends JPanel {
 
     private void loadUsers() {
         try {
-            UserDAO userDAO = new UserDAOImpl();
-            users = userDAO.getAll();
+            users = userService.getAll();
             populateTable();
-        } catch (DAOException ex) {
+        } catch (ServiceException ex) {
             JOptionPane.showMessageDialog(this, "Error loading users: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -165,7 +164,7 @@ public class UsersPage extends JPanel {
     }
 
     private void openAddUserDialog() {
-        AddUserDialog dialog = new AddUserDialog((Frame) SwingUtilities.getWindowAncestor(this), this);
+        AddUserDialog dialog = new AddUserDialog((Frame) SwingUtilities.getWindowAncestor(this), this, userService);
         dialog.setVisible(true);
     }
 
@@ -247,22 +246,16 @@ public class UsersPage extends JPanel {
 
     private void editUser(User user) {
         System.out.println(user);
-        EditUserDialog dialog = new EditUserDialog((Frame) SwingUtilities.getWindowAncestor(this), this, user);
+        EditUserDialog dialog = new EditUserDialog((Frame) SwingUtilities.getWindowAncestor(this), this, user, userService);
         dialog.setVisible(true);
     }
 
     private void toggleUserActive(User user) {
         try {
-            UserDAO userDAO = new UserDAOImpl();
-            // Delete is a soft delete, it changes the is_active column to false
-            if (user.getIsActive()) {
-                userDAO.delete((int) user.getId());
-            } else {
-                userDAO.activate((int) user.getId());
-            }
+            userService.toggleActive((int) user.getId());
             refreshUsersTable();
 
-        } catch (DAOException ex) {
+        } catch (ServiceException ex) {
             JOptionPane.showMessageDialog(this, "Error changing user activation: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }

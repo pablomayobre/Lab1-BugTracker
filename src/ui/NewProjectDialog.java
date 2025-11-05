@@ -1,30 +1,27 @@
 package ui;
 
 import model.Project;
-import sql.ProjectDAOImpl;
+import service.ProjectService;
+import service.ServiceException;
 
 import javax.swing.*;
 
-import dao.DAOException;
-
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 public class NewProjectDialog extends JDialog {
     private JTextField nameField;
     private JTextArea descriptionArea;
     private JButton createButton;
     private JButton cancelButton;
-    private SidebarPane sidebarPane;
-    private DashboardPage dashboardPage;
-    private ProjectDAOImpl projectDAO;
+    private final SidebarPane sidebarPane;
+    private final DashboardPage dashboardPage;
+    private final ProjectService projectService;
 
     public NewProjectDialog(Frame parent, DashboardPage dashboardPage, SidebarPane sidebarPane) {
         super(parent, "Create New Project", true);
         this.sidebarPane = sidebarPane;
         this.dashboardPage = dashboardPage;
-        this.projectDAO = new ProjectDAOImpl();
+        this.projectService = dashboardPage.getProjectService();
 
         initializeComponents();
         setupLayout();
@@ -92,27 +89,12 @@ public class NewProjectDialog extends JDialog {
     }
 
     private void setupEventHandlers() {
-        createButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                createProject();
-            }
-        });
+        createButton.addActionListener(e -> createProject());
 
-        cancelButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-            }
-        });
+        cancelButton.addActionListener(e -> dispose());
 
         // Handle Enter key in name field
-        nameField.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                createProject();
-            }
-        });
+        nameField.addActionListener(e -> createProject());
     }
 
     private void createProject() {
@@ -130,9 +112,8 @@ public class NewProjectDialog extends JDialog {
         }
 
         try {
-
             // Create new project
-            Project newProject = projectDAO.add(new Project(name, description));
+            Project newProject = projectService.add(new Project(name, description));
 
             // Refresh the projects list in sidebar and select the new project
             dashboardPage.refreshProjects();
@@ -141,7 +122,7 @@ public class NewProjectDialog extends JDialog {
             // Close dialog
             dispose();
 
-        } catch (DAOException ex) {
+        } catch (ServiceException ex) {
             System.err.println("Error creating project: " + ex.getMessage());
             ex.printStackTrace();
             JOptionPane.showMessageDialog(this,

@@ -1,15 +1,12 @@
 package ui;
 
-import model.User;
 import store.AuthenticationStore;
 
 import javax.swing.*;
 
-import dao.DAOException;
+import service.ServiceException;
 
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
@@ -18,7 +15,7 @@ public class LoginForm extends Box {
     private JPasswordField passwordField;
     private JButton loginButton;
 
-    private MainWindow mainWindow;
+    private final MainWindow mainWindow;
 
     public LoginForm(MainWindow mainWindow) {
         super(BoxLayout.PAGE_AXIS);
@@ -100,12 +97,7 @@ public class LoginForm extends Box {
         });
 
         // Add login button action listener
-        loginButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                performLogin();
-            }
-        });
+        loginButton.addActionListener(e -> performLogin());
     }
 
     private void performLogin() {
@@ -120,15 +112,15 @@ public class LoginForm extends Box {
 
         try {
             // Attempt login via AuthenticationStore
-            User authenticatedUser = AuthenticationStore.login(username, password);
+            AuthenticationStore.login(username, password);
 
             usernameField.setText("");
             passwordField.setText("");
 
             // Login successful - switch to authenticated view
-            mainWindow.loginUser(authenticatedUser);
+            mainWindow.loginUser();
 
-        } catch (DAOException e) {
+        } catch (ServiceException e) {
             JOptionPane.showMessageDialog(mainWindow, e.getMessage(), "Login Error", JOptionPane.ERROR_MESSAGE);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(mainWindow, "An unexpected error occurred: " + e.getMessage(), "Login Error", JOptionPane.ERROR_MESSAGE);

@@ -1,12 +1,10 @@
 package ui;
 
 import model.Project;
-import sql.ProjectDAOImpl;
+import service.ProjectService;
+import service.ServiceException;
 
 import javax.swing.*;
-
-import dao.DAOException;
-import dao.ProjectDAO;
 
 import java.awt.*;
 
@@ -16,11 +14,13 @@ public class ProjectPage extends JPanel {
     private JLabel projectDescriptionLabel;
     private final MainPane parentMainPane;
     private final DashboardPage parentDashboardPage;
+    private final ProjectService projectService;
 
-    public ProjectPage(MainPane parentMainPane, DashboardPage parentDashboardPage) {
+    public ProjectPage(MainPane parentMainPane, DashboardPage parentDashboardPage, ProjectService projectService) {
         super();
         this.parentMainPane = parentMainPane;
         this.parentDashboardPage = parentDashboardPage;
+        this.projectService = projectService;
         initializeComponents();
     }
 
@@ -145,16 +145,15 @@ public class ProjectPage extends JPanel {
 
             try {
                 // Update project in database
-                ProjectDAO projectDAO = new ProjectDAOImpl();
                 currentProject.setName(newName);
                 currentProject.setDescription(newDescription);
-                Project updatedProject = projectDAO.update(currentProject);
+                Project updatedProject = projectService.update(currentProject);
 
                 // Update UI
                 setProject(updatedProject);
 
                 editDialog.dispose();
-            } catch (DAOException ex) {
+            } catch (ServiceException ex) {
                 JOptionPane.showMessageDialog(editDialog, "Error updating project: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
@@ -188,8 +187,7 @@ public class ProjectPage extends JPanel {
         if (result == JOptionPane.YES_OPTION) {
             try {
                 // Delete project from database
-                ProjectDAO projectDAO = new ProjectDAOImpl();
-                projectDAO.delete((int) currentProject.getId());
+                projectService.delete((int) currentProject.getId());
 
                 // Refresh the sidebar to remove the deleted project
                 if (parentDashboardPage != null) {
@@ -201,7 +199,7 @@ public class ProjectPage extends JPanel {
                     parentMainPane.showNoProject();
                 }
 
-            } catch (DAOException ex) {
+            } catch (ServiceException ex) {
                 JOptionPane.showMessageDialog(this, "Error deleting project: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
